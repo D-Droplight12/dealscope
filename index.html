@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealScope — M&A Intelligence</title>
+<meta name="description" content="AI-powered business acquisition analyzer with SBA financing, growth scenarios, and deal pipeline tracking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080a0e;--s1:#0f1117;--s2:#161922;--s3:#1e2230;--s4:#252a38;
+  --border:#252a38;--border2:#2e3448;
+  --gold:#e8b84b;--gold2:rgba(232,184,75,.12);--gold3:rgba(232,184,75,.05);
+  --green:#3ecf8e;--green2:rgba(62,207,142,.12);
+  --red:#f06565;--red2:rgba(240,101,101,.12);
+  --yellow:#f0c65a;--yellow2:rgba(240,198,90,.12);
+  --blue:#5b8af0;--blue2:rgba(91,138,240,.12);
+  --purple:#a78bfa;--purple2:rgba(167,139,250,.12);
+  --cyan:#22d3ee;--cyan2:rgba(34,211,238,.12);
+  --text:#eceef4;--muted:#6b7280;--muted2:#4b5363;
+  --fh:'Syne',sans-serif;--fm:'IBM Plex Mono',monospace;--fb:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;overflow-x:hidden;font-size:13px}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;background:var(--s1);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo-hex{width:26px;height:26px;background:var(--gold);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)}
+.logo-name{font-family:var(--fh);font-weight:800;font-size:14px;letter-spacing:.06em}
+.logo-name span{color:var(--gold)}
+.logo-tag{font-family:var(--fm);font-size:8px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.rate-pill{display:flex;align-items:center;gap:0;background:var(--s2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.rate-item{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 12px;border-right:1px solid var(--border)}
+.rate-item:last-child{border-right:none}
+.rate-lbl{font-family:var(--fm);font-size:7px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.rate-val{font-family:var(--fm);font-size:12px;font-weight:500;color:var(--gold)}
+.rate-status{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9px;color:var(--muted);padding:7px 10px}
+.rdot{width:5px;height:5px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.rdot.live{background:var(--green);animation:blink 2s ease infinite}
+@keyframes blink{50%{opacity:.3}}
+.btn-refresh{padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:none;color:var(--muted);font-family:var(--fm);font-size:9px;cursor:pointer;transition:.2s;white-space:nowrap;margin:5px}
+.btn-refresh:hover{border-color:var(--gold);color:var(--gold)}
+.top-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.api-pill{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:7px 11px}
+.api-pill label{font-family:var(--fm);font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+.api-pill input{background:none;border:none;outline:none;color:var(--gold);font-family:var(--fm);font-size:11px;width:155px}
+.api-pill input::placeholder{color:var(--muted2)}
+.tab-bar{display:flex;gap:2px;background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:3px}
+.tab-btn{padding:5px 11px;border-radius:5px;border:none;background:none;color:var(--muted);font-family:var(--fh);font-size:10px;font-weight:600;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:.2s;white-space:nowrap}
+.tab-btn.active{background:var(--s3);color:var(--text)}
+.btn-exp{display:flex;align-items:center;gap:5px;padding:7px 12px;background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--fh);font-size:10px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-exp:hover{border-color:var(--green);color:var(--green)}
+
+/* ONBOARDING BANNER */
+.onboard{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--gold2);border-bottom:1px solid rgba(232,184,75,.2);gap:12px}
+.onboard-text{font-family:var(--fm);font-size:10px;color:var(--gold)}
+.onboard-text strong{font-weight:600}
+.onboard-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;flex-shrink:0}
+.onboard-close:hover{color:var(--gold)}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 57px);overflow:hidden}
+.panel-l{border-right:1px solid var(--border);background:var(--s1);display:flex;flex-direction:column;overflow:hidden}
+.panel-r{overflow-y:auto;background:var(--bg)}
+.panel-r::-webkit-scrollbar{width:4px}
+.panel-r::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* LEFT */
+.lp-scroll{flex:1;overflow-y:auto;padding:14px}
+.lp-scroll::-webkit-scrollbar{width:3px}
+.lp-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.slabel{font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border)}
+.field{margin-bottom:9px}
+.field label{display:block;font-family:var(--fm);font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.inp{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--fb);font-size:12px;padding:7px 10px;outline:none;transition:.2s}
+.inp:focus{border-color:var(--gold)}
+.inp::placeholder{color:var(--muted2)}
+textarea.inp{resize:vertical;min-height:90px;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.btn-add{width:100%;padding:9px;border-radius:7px;border:1px dashed var(--border2);background:none;color:var(--muted);font-family:var(--fh);font-size:11px;font-weight:600;cursor:pointer;transition:.2s;margin-top:2px}
+.btn-add:hover{border-color:var(--gold);color:var(--gold)}
+.queue{display:flex;flex-direction:column;gap:5px}
+.qi{display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--s2);border:1px solid var(--border);border-radius:6px;position:relative;overflow:hidden}
+.qi.done{border-color:rgba(62,207,142,.25)}
+.qi.running::after{content:'';position:absolute;bottom:0;left:-50%;width:50%;height:2px;background:linear-gradient(90deg,transparent,var(--gold));animation:sweep 1.2s linear infinite}
+@keyframes sweep{to{left:100%}}
+.qi-dot{width:5px;height:5px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.qi-dot.done{background:var(--green)}
+.qi-dot.running{background:var(--gold);animation:blink 1s ease infinite}
+.qi-name{flex:1;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi-grade{font-family:var(--fm);font-size:8px;padding:1px 6px;border-radius:3px}
+.qi-rm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;flex-shrink:0}
+.qi-rm:hover{color:var(--red)}
+.lp-foot{padding:11px 14px;border-top:1px solid var(--border)}
+.btn-eval{width:100%;padding:11px;border-radius:7px;border:none;background:var(--gold);color:#080a0e;font-family:var(--fh);font-size:12px;font-weight:800;cursor:pointer;transition:.2s;letter-spacing:.06em;text-transform:uppercase}
+.btn-eval:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(232,184,75,.3)}
+.btn-eval:disabled{opacity:.35;cursor:not-allowed}
+.eval-note{text-align:center;font-family:var(--fm);font-size:8px;color:var(--muted);margin-top:5px}
+
+/* VIEWS */
+.view{display:none;padding:18px}
+.view.active{display:block}
+
+/* SUMMARY STRIP */
+.sstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:18px}
+.sc{background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:12px}
+.sc-lbl{font-family:var(--fm);font-size:7px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.sc-val{font-family:var(--fh);font-size:18px;font-weight:800}
+
+/* DEAL CARDS */
+.deals{display:flex;flex-direction:column;gap:12px}
+.dc{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+.dc.A{border-left:3px solid var(--green)}
+.dc.B{border-left:3px solid #7ec8f0}
+.dc.C{border-left:3px solid var(--yellow)}
+.dc.D{border-left:3px solid var(--red)}
+.dc-head{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;cursor:pointer;transition:.15s}
+.dc-head:hover{background:var(--s2)}
+.dc-name{font-family:var(--fh);font-size:14px;font-weight:700}
+.dc-sub{font-family:var(--fm);font-size:9px;color:var(--muted);margin-top:2px}
+.dc-right{display:flex;align-items:center;gap:10px}
+.grade-ring{width:42px;height:42px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid;flex-shrink:0}
+.grade-ltr{font-family:var(--fh);font-size:15px;font-weight:800;line-height:1}
+.grade-sub2{font-family:var(--fm);font-size:6px;text-transform:uppercase;opacity:.6}
+.rec-pill{padding:4px 10px;border-radius:14px;font-family:var(--fh);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.rec-BUY{background:var(--green2);color:var(--green);border:1px solid rgba(62,207,142,.3)}
+.rec-PASS{background:var(--red2);color:var(--red);border:1px solid rgba(240,101,101,.3)}
+.rec-DILIGENCE{background:var(--yellow2);color:var(--yellow);border:1px solid rgba(240,198,90,.3)}
+.rec-WATCH{background:var(--blue2);color:var(--blue);border:1px solid rgba(91,138,240,.3)}
+.chev{color:var(--muted);font-size:10px;transition:.2s}
+.dc-body{display:none;padding:0 17px 17px}
+.dc-body.open{display:block}
+
+/* METRICS */
+.mets{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.met{background:var(--s2);padding:11px 13px}
+.met-lbl{font-family:var(--fm);font-size:7px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:3px}
+.met-val{font-family:var(--fh);font-size:14px;font-weight:700}
+.met-val.good{color:var(--green)}.met-val.warn{color:var(--yellow)}.met-val.bad{color:var(--red)}.met-val.neu{color:var(--text)}
+.met-sub{font-family:var(--fm);font-size:7px;color:var(--muted2);margin-top:2px}
+
+/* FINANCING COMPARE */
+.fin-compare{background:linear-gradient(135deg,rgba(91,138,240,.05),rgba(167,139,250,.05));border:1px solid rgba(91,138,240,.2);border-radius:12px;padding:16px;margin-bottom:12px}
+.fin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.fin-title{font-family:var(--fh);font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.07em}
+.prime-live{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9px;color:var(--green)}
+.fin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.fin-col{border:1px solid var(--border);border-radius:9px;overflow:hidden;transition:.2s}
+.fin-col.winner{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.fin-col-head{padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.fin-col.winner .fin-col-head{background:var(--gold2)}
+.fin-type{font-family:var(--fh);font-size:11px;font-weight:700;letter-spacing:.04em}
+.fin-rate-badge{font-family:var(--fm);font-size:13px;font-weight:500}
+.fin-desc{font-family:var(--fm);font-size:8px;color:var(--muted);margin-top:1px}
+.winner-badge{font-family:var(--fh);font-size:8px;background:var(--gold);color:#080a0e;padding:1px 6px;border-radius:3px;margin-top:4px;width:fit-content;letter-spacing:.05em}
+.fin-metrics{padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--s2)}
+.fin-row{display:flex;justify-content:space-between;align-items:center}
+.fin-row-lbl{font-family:var(--fm);font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.fin-row-val{font-family:var(--fh);font-size:12px;font-weight:600}
+.fin-divider{height:1px;background:var(--border);margin:3px 0}
+.fin-sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;background:var(--s2);border-radius:8px;margin-bottom:10px}
+.sl-grp{display:flex;flex-direction:column;gap:5px}
+.sl-lbl{display:flex;justify-content:space-between;font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.sl-v{color:var(--text);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+.fin-dscr-wrap{margin-top:10px}
+.fin-dscr-label{display:flex;justify-content:space-between;font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+
+/* GROWTH */
+.growth-section{background:linear-gradient(135deg,rgba(62,207,142,.04),rgba(240,198,90,.04));border:1px solid rgba(62,207,142,.2);border-radius:12px;padding:16px;margin-bottom:12px}
+.growth-title{font-family:var(--fh);font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.scen-card{border:1px solid var(--border);border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}
+.scen-card:hover{border-color:var(--green)}
+.scen-card.active{border-color:var(--green);background:var(--green2)}
+.scen-head{padding:10px 12px;display:flex;align-items:center;justify-content:space-between}
+.scen-name{font-family:var(--fh);font-size:11px;font-weight:700}
+.scen-growth{font-family:var(--fm);font-size:13px}
+.scen-desc{font-family:var(--fm);font-size:8px;color:var(--muted);padding:0 12px 10px;line-height:1.5}
+.growth-table{border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:10px}
+.growth-table table{width:100%;border-collapse:collapse}
+.growth-table th{background:var(--s3);padding:8px 12px;font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:right;border-bottom:1px solid var(--border)}
+.growth-table th:first-child{text-align:left}
+.growth-table td{padding:8px 12px;font-size:11px;border-top:1px solid var(--border);text-align:right;font-family:var(--fm)}
+.growth-table td:first-child{text-align:left;color:var(--muted);font-family:var(--fb)}
+.growth-table tr:hover td{background:var(--s2)}
+.growth-sliders{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px;background:var(--s2);border-radius:8px;margin-bottom:10px}
+.equity-bar-wrap{padding:12px;background:var(--s2);border-radius:8px}
+.equity-bar-title{font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}
+.eq-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.eq-label{font-family:var(--fm);font-size:9px;color:var(--muted);width:50px;text-align:right;flex-shrink:0}
+.eq-bar{flex:1;height:14px;background:var(--s3);border-radius:3px;overflow:hidden}
+.eq-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.eq-val{font-family:var(--fh);font-size:10px;font-weight:600;width:70px;text-align:right;flex-shrink:0}
+
+/* SCORES */
+.scores-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sbar{display:flex;flex-direction:column;gap:4px}
+.sbar-hd{display:flex;justify-content:space-between;font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.sbar-v{color:var(--text);font-weight:500}
+.sbar-track{height:2px;background:var(--s3);border-radius:1px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:1px;transition:width .6s ease}
+
+/* FLAGS */
+.flags{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.fb{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:11px}
+.fb-title{font-family:var(--fh);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
+.fb-title.g{color:var(--green)}.fb-title.r{color:var(--red)}.fb-title.b{color:var(--blue)}
+.fb ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+.fb ul li{font-size:10px;line-height:1.5;display:flex;gap:5px;align-items:flex-start}
+.fb ul li::before{content:'›';flex-shrink:0}
+.fb ul.g li::before{color:var(--green)}.fb ul.r li::before{color:var(--red)}.fb ul.b li::before{color:var(--blue)}
+.analyst-box{background:var(--gold3);border:1px solid rgba(232,184,75,.18);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.analyst-lbl{font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:5px}
+.analyst-txt{font-size:11px;line-height:1.75}
+.pipe-sel{background:var(--s3);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:var(--fm);font-size:9px;padding:4px 7px;outline:none;cursor:pointer;margin-top:6px}
+
+/* PIPELINE */
+.pcols{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.pcol{background:var(--s1);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.pcol-head{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pcol-title{font-family:var(--fh);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.pcol-count{font-family:var(--fm);font-size:9px;background:var(--s3);border:1px solid var(--border);padding:2px 7px;border-radius:8px;color:var(--muted)}
+.pcol-items{padding:8px;display:flex;flex-direction:column;gap:5px;min-height:60px}
+.pcard{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:8px 10px;cursor:pointer;transition:.15s}
+.pcard:hover{border-color:var(--gold)}
+.pcard-name{font-family:var(--fh);font-size:10px;font-weight:600;margin-bottom:2px}
+.pcard-meta{font-family:var(--fm);font-size:8px;color:var(--muted)}
+.pipe-empty{font-family:var(--fm);font-size:9px;color:var(--muted2);text-align:center;padding:14px 0}
+
+/* SHEET */
+.ssheet-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--s1)}
+.ssheet{width:100%;border-collapse:collapse}
+.ssheet th{background:var(--s2);padding:8px 11px;text-align:left;font-family:var(--fm);font-size:7px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0}
+.ssheet td{padding:9px 11px;font-size:11px;border-bottom:1px solid var(--border);white-space:nowrap}
+.ssheet tr:last-child td{border-bottom:none}
+.ssheet tr:hover td{background:var(--s2)}
+.ssheet .mono{font-family:var(--fm);font-size:10px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;text-align:center;gap:10px;color:var(--muted)}
+.empty-icon{font-size:38px;opacity:.25}
+.empty h3{font-family:var(--fh);font-size:15px;font-weight:700;color:var(--text);opacity:.4}
+.empty p{font-size:11px;max-width:230px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-hex"></div>
+    <div>
+      <div class="logo-name">DEAL<span>SCOPE</span></div>
+      <div class="logo-tag">M&A Intelligence</div>
+    </div>
+  </div>
+  <div class="rate-pill">
+    <div class="rate-item"><div class="rate-lbl">WSJ Prime</div><div class="rate-val" id="rPrime">6.75%</div></div>
+    <div class="rate-item"><div class="rate-lbl">7(a) &gt;$350K</div><div class="rate-val" id="r350">9.75%</div></div>
+    <div class="rate-item"><div class="rate-lbl">7(a) &lt;$350K</div><div class="rate-val" id="r50">11.25%</div></div>
+    <div class="rate-item"><div class="rate-lbl">SBA 504</div><div class="rate-val">~6.50%</div></div>
+    <div class="rate-status"><div class="rdot live" id="rdot"></div><span id="rStatus">Current</span></div>
+    <button class="btn-refresh" onclick="refreshRates()">↻ Rates</button>
+  </div>
+  <div class="top-right">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchView('deals')">📊 Deals</button>
+      <button class="tab-btn" onclick="switchView('pipeline')">🔄 Pipeline</button>
+      <button class="tab-btn" onclick="switchView('sheet')">📋 Sheet</button>
+    </div>
+    <button class="btn-exp" onclick="exportCSV()">⬇ CSV</button>
+    <div class="api-pill">
+      <label>API Key</label>
+      <input id="apiKey" type="password" placeholder="sk-ant-..." oninput="saveKey()" />
+    </div>
+  </div>
+</div>
+
+<div class="onboard" id="onboardBanner">
+  <div class="onboard-text">👋 <strong>Welcome to DealScope.</strong> Enter your Anthropic API key top-right, paste a listing from BizBuySell or any broker site, and hit Evaluate. Your key is saved locally in your browser — never sent anywhere except the Anthropic API.</div>
+  <button class="onboard-close" onclick="document.getElementById('onboardBanner').style.display='none'">✕</button>
+</div>
+
+<div class="app">
+  <div class="panel-l">
+    <div class="lp-scroll">
+      <div style="margin-bottom:14px">
+        <div class="slabel">New Listing</div>
+        <div class="field"><label>Deal Name</label><input class="inp" id="lName" placeholder="HVAC Co – $450K ask" /></div>
+        <div class="row2">
+          <div class="field"><label>Ask Price ($)</label><input class="inp" id="lPrice" type="number" placeholder="450000" /></div>
+          <div class="field"><label>Revenue ($)</label><input class="inp" id="lRev" type="number" placeholder="850000" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>SDE / Cash Flow ($)</label><input class="inp" id="lSDE" type="number" placeholder="120000" /></div>
+          <div class="field"><label>Industry</label><input class="inp" id="lIndustry" placeholder="HVAC, Restaurant…" /></div>
+        </div>
+        <div class="field"><label>Full Listing Text</label><textarea class="inp" id="lText" placeholder="Paste the full listing from BizBuySell — description, reason for sale, years in business, employees, location, lease info, financials…"></textarea></div>
+        <button class="btn-add" onclick="addListing()">+ Add to Queue</button>
+      </div>
+      <div class="slabel">Queue (<span id="qCount">0</span>)</div>
+      <div class="queue" id="queueEl"><div style="font-family:var(--fm);font-size:9px;color:var(--muted2);text-align:center;padding:12px 0">No listings yet</div></div>
+    </div>
+    <div class="lp-foot">
+      <button class="btn-eval" id="evalBtn" disabled onclick="runEvals()">⚡ Evaluate All</button>
+      <div class="eval-note" id="evalNote">Add listings to begin</div>
+    </div>
+  </div>
+
+  <div class="panel-r">
+    <div class="view active" id="view-deals">
+      <div id="summaryStrip" style="display:none" class="sstrip">
+        <div class="sc"><div class="sc-lbl">Deals</div><div class="sc-val" style="color:var(--blue)" id="sumCount">0</div></div>
+        <div class="sc"><div class="sc-lbl">Top Grade</div><div class="sc-val" style="color:var(--gold)" id="sumTop">—</div></div>
+        <div class="sc"><div class="sc-lbl">Avg SDE Mult</div><div class="sc-val" style="color:var(--green)" id="sumMult">—</div></div>
+        <div class="sc"><div class="sc-lbl">Rec Buy</div><div class="sc-val" style="color:var(--green)" id="sumBuy">0</div></div>
+        <div class="sc"><div class="sc-lbl">Avg DSCR</div><div class="sc-val" style="color:var(--purple)" id="sumDSCR">—</div></div>
+      </div>
+      <div class="deals" id="dealsEl"></div>
+      <div class="empty" id="emptyDeals"><div class="empty-icon">🔍</div><h3>No Deals Yet</h3><p>Add listings on the left, then hit Evaluate to get full SBA financing & growth analysis.</p></div>
+    </div>
+    <div class="view" id="view-pipeline">
+      <div class="pcols">
+        <div class="pcol"><div class="pcol-head"><div class="pcol-title" style="color:var(--blue)">👀 Watching</div><div class="pcol-count" id="pc-watch">0</div></div><div class="pcol-items" id="pipe-watch"><div class="pipe-empty">No deals</div></div></div>
+        <div class="pcol"><div class="pcol-head"><div class="pcol-title" style="color:var(--yellow)">🔍 Due Diligence</div><div class="pcol-count" id="pc-dd">0</div></div><div class="pcol-items" id="pipe-dd"><div class="pipe-empty">No deals</div></div></div>
+        <div class="pcol"><div class="pcol-head"><div class="pcol-title" style="color:var(--green)">✅ Strong Buy</div><div class="pcol-count" id="pc-buy">0</div></div><div class="pcol-items" id="pipe-buy"><div class="pipe-empty">No deals</div></div></div>
+        <div class="pcol"><div class="pcol-head"><div class="pcol-title" style="color:var(--red)">❌ Pass</div><div class="pcol-count" id="pc-pass">0</div></div><div class="pcol-items" id="pipe-pass"><div class="pipe-empty">No deals</div></div></div>
+      </div>
+    </div>
+    <div class="view" id="view-sheet">
+      <div class="ssheet-wrap">
+        <table class="ssheet"><thead><tr>
+          <th>Deal</th><th>Grade</th><th>Rec</th><th>Ask</th><th>SDE</th><th>SDE Mult</th>
+          <th>Down</th><th>Best Rate</th><th>Monthly</th><th>Annual Debt</th>
+          <th>Net/Debt</th><th>DSCR</th><th>ROI</th><th>Breakeven</th>
+          <th>5yr Equity</th><th>Bear SDE</th><th>Bull SDE</th>
+        </tr></thead>
+        <tbody id="sheetBody"><tr><td colspan="17" style="text-align:center;color:var(--muted);font-family:var(--fm);padding:24px;font-size:9px">No deals evaluated</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let queue=[],results=[],running=false,currentPrime=6.75;
+const SCENARIOS=[
+  {id:'bear',name:'Bear Case',color:'var(--red)',growth:-5,multExit:2.5,label:'-5%/yr',desc:'Revenue declines.'},
+  {id:'base',name:'Base Case',color:'var(--yellow)',growth:5,multExit:3.0,label:'+5%/yr',desc:'Steady industry growth.'},
+  {id:'bull',name:'Bull Case',color:'var(--green)',growth:15,multExit:3.5,label:'+15%/yr',desc:'Strong execution & expansion.'},
+];
+
+// ── PERSIST API KEY ──
+function saveKey(){const k=document.getElementById('apiKey').value;if(k)localStorage.setItem('ds_key',k);}
+window.addEventListener('load',()=>{const k=localStorage.getItem('ds_key');if(k)document.getElementById('apiKey').value=k;});
+
+// ── FINANCE ──
+const getSBARate=(amt,p)=>{if(amt<=50000)return p+6.5;if(amt<=250000)return p+6.0;if(amt<=350000)return p+4.5;return p+3.0;}
+const getTypRate=(amt,p)=>Math.min(getSBARate(amt,p),p+2.75);
+function moPmt(principal,rate,term){const r=rate/100/12,n=term*12;if(r===0)return principal/n;return principal*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);}
+function calcFi(ask,sde,rate,term,downPct){
+  if(!ask||!sde)return null;
+  const down=ask*(downPct/100),loan=ask-down,mo=moPmt(loan,rate,term),annDebt=mo*12,net=sde-annDebt,dscr=sde/annDebt,roi=down>0?net/down*100:0,be=down>0&&net>0?down/net:null;
+  return{down,loan,rate,term,mo,annDebt,net,dscr,roi,be};
+}
+function buildAmort(principal,rate,term){
+  const r=rate/100/12,mo=moPmt(principal,rate,term);let bal=principal;const rows=[];
+  for(let y=1;y<=term;y++){let yi=0,yp=0;for(let m=0;m<12;m++){const i=bal*r,p=mo-i;yi+=i;yp+=p;bal-=p;}rows.push({y,pmt:mo*12,int:yi,prin:yp,bal:Math.max(0,bal)});}
+  return rows;
+}
+function projectGrowth(sde,ask,growth,exitMult,term,fi){
+  const rows=[];let curSDE=sde,cum=0;
+  const amort=fi?buildAmort(fi.loan,fi.rate,fi.term):null;
+  for(let yr=1;yr<=term;yr++){
+    curSDE*=(1+growth/100);const debt=fi?fi.annDebt:0,net=curSDE-debt;cum+=net;
+    const pp=amort?amort.slice(0,yr).reduce((a,r)=>a+r.prin,0):0;
+    const equity=pp+Math.max(0,curSDE*exitMult-ask);
+    rows.push({yr,sde:curSDE,debt,net,cumCashflow:cum,equity});
+  }
+  return rows;
+}
+
+// ── FORMATTERS ──
+const f$=n=>n!=null&&!isNaN(n)?'$'+Math.round(n).toLocaleString():'N/A';
+const fX=n=>n!=null&&!isNaN(n)?n.toFixed(2)+'x':'N/A';
+const fP=n=>n!=null&&!isNaN(n)?n.toFixed(1)+'%':'N/A';
+const fY=n=>n!=null&&!isNaN(n)&&n>0?n.toFixed(1)+' yrs':'N/A';
+const gradeColor=g=>{if(!g)return'var(--muted)';if(g.startsWith('A'))return'var(--green)';if(g.startsWith('B'))return'#7ec8f0';if(g.startsWith('C'))return'var(--yellow)';return'var(--red)';}
+const scColor=s=>s>=7?'var(--green)':s>=5?'var(--yellow)':'var(--red)';
+const dscrColor=d=>d>=1.5?'var(--green)':d>=1.25?'var(--yellow)':'var(--red)';
+
+// ── RATES ──
+async function refreshRates(){
+  const key=document.getElementById('apiKey').value.trim();
+  if(!key){alert('Enter API key first.');return;}
+  document.getElementById('rStatus').textContent='Fetching…';
+  document.getElementById('rdot').classList.remove('live');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,tools:[{type:'web_search_20250305',name:'web_search'}],messages:[{role:'user',content:'What is the current WSJ Prime Rate? Respond ONLY with JSON: {"prime":6.75}'}]})
+    });
+    const data=await res.json();
+    const txt=data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+    const m=txt.match(/"prime"\s*:\s*([\d.]+)/);
+    if(m){currentPrime=parseFloat(m[1]);document.getElementById('rPrime').textContent=currentPrime.toFixed(2)+'%';document.getElementById('r350').textContent=(currentPrime+3).toFixed(2)+'%';document.getElementById('r50').textContent=(currentPrime+4.5).toFixed(2)+'%';document.getElementById('rStatus').textContent='Live ✓';document.getElementById('rdot').classList.add('live');}
+  }catch(e){document.getElementById('rStatus').textContent='Using 6.75%';}
+}
+
+// ── QUEUE ──
+function addListing(){
+  const name=document.getElementById('lName').value.trim(),text=document.getElementById('lText').value.trim();
+  const price=parseFloat(document.getElementById('lPrice').value)||null,rev=parseFloat(document.getElementById('lRev').value)||null;
+  const sde=parseFloat(document.getElementById('lSDE').value)||null,industry=document.getElementById('lIndustry').value.trim();
+  if(!name&&!text&&!price){alert('Add a name or listing info first.');return;}
+  const id=Date.now();
+  queue.push({id,name:name||`Deal #${queue.length+1}`,text,price,rev,sde,industry,status:'pending'});
+  ['lName','lText','lPrice','lRev','lSDE','lIndustry'].forEach(i=>document.getElementById(i).value='');
+  renderQueue();document.getElementById('evalBtn').disabled=false;document.getElementById('evalNote').textContent=`${queue.filter(q=>q.status==='pending').length} pending`;
+}
+function removeQ(id){queue=queue.filter(q=>q.id!==id);renderQueue();document.getElementById('evalBtn').disabled=queue.filter(q=>q.status==='pending').length===0;}
+function renderQueue(){
+  document.getElementById('qCount').textContent=queue.length;
+  const el=document.getElementById('queueEl');
+  if(!queue.length){el.innerHTML='<div style="font-family:var(--fm);font-size:9px;color:var(--muted2);text-align:center;padding:12px 0">No listings yet</div>';return;}
+  el.innerHTML=queue.map(q=>{const r=results.find(r=>r.id===q.id);const gc=r?.grade?`<span class="qi-grade" style="background:${gradeColor(r.grade)}22;color:${gradeColor(r.grade)};border:1px solid ${gradeColor(r.grade)}44">${r.grade}</span>`:'';return`<div class="qi ${q.status}"><div class="qi-dot ${q.status}"></div><div class="qi-name">${q.name}</div>${gc}<button class="qi-rm" onclick="removeQ(${q.id})">✕</button></div>`;}).join('');
+}
+
+// ── EVALUATE ──
+async function runEvals(){
+  const key=document.getElementById('apiKey').value.trim();
+  if(!key){alert('Enter API key.');return;}if(running)return;running=true;
+  const btn=document.getElementById('evalBtn');btn.disabled=true;btn.textContent='⏳ Evaluating…';
+  for(const item of queue.filter(q=>q.status==='pending')){
+    item.status='running';renderQueue();
+    try{const r=await evalDeal(key,item);item.status='done';results.push({id:item.id,name:item.name,...r});}
+    catch(e){item.status='done';results.push({id:item.id,name:item.name,error:e.message});}
+    renderQueue();renderAll();
+  }
+  running=false;btn.textContent='⚡ Evaluate All';btn.disabled=queue.filter(q=>q.status==='pending').length===0;document.getElementById('evalNote').textContent='All evaluated ✓';
+}
+async function evalDeal(key,item){
+  const hints=[];
+  if(item.price)hints.push(`Ask: $${item.price.toLocaleString()}`);if(item.rev)hints.push(`Revenue: $${item.rev.toLocaleString()}`);
+  if(item.sde)hints.push(`SDE: $${item.sde.toLocaleString()}`);if(item.industry)hints.push(`Industry: ${item.industry}`);
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:`You are a senior M&A analyst. Analyze this business listing. Return ONLY valid JSON (no markdown).\nUSER DATA: ${hints.join(', ')||'None'}\nLISTING: ${item.text||'Use user data only.'}\nJSON: {"asking_price_raw":number|null,"annual_revenue_raw":number|null,"cash_flow_raw":number|null,"industry":"string","years_in_business":"string","employees":"string","location":"string","reason_for_sale":"string","asking_price_fmt":"string","annual_revenue_fmt":"string","cash_flow_fmt":"string","valuation_grade":"A+|A|A-|B+|B|B-|C+|C|C-|D+|D|D-|F","recommendation":"BUY|PASS|DILIGENCE|WATCH","overall_score":1-10,"scores":{"valuation_fairness":1-10,"financial_health":1-10,"risk_level":1-10,"growth_potential":1-10,"owner_dependency":1-10,"market_position":1-10},"valuation_commentary":"string","key_strengths":["up to 4"],"red_flags":["up to 4"],"due_diligence_priorities":["top 3"],"analyst_summary":"3 sentences"}`}]})
+  });
+  if(!res.ok){const e=await res.json();throw new Error(e.error?.message||`API ${res.status}`);}
+  const data=await res.json();
+  const txt=data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+  const p=JSON.parse(txt);p.grade=p.valuation_grade||'?';return p;
+}
+
+function renderAll(){renderDeals();renderPipeline();renderSheet();renderSummary();}
+function renderSummary(){
+  const strip=document.getElementById('summaryStrip');if(!results.length){strip.style.display='none';return;}strip.style.display='grid';
+  document.getElementById('sumCount').textContent=results.length;
+  const grades=['A+','A','A-','B+','B','B-','C+','C','C-','D+','D','D-','F'];
+  const graded=results.filter(r=>r.grade&&r.grade!='?');
+  const best=graded.length?graded.reduce((b,r)=>grades.indexOf(r.grade)<grades.indexOf(b.grade)?r:b,graded[0]):null;
+  document.getElementById('sumTop').textContent=best?best.grade:'—';
+  const mults=results.filter(r=>r.cash_flow_raw&&r.asking_price_raw).map(r=>r.asking_price_raw/r.cash_flow_raw);
+  document.getElementById('sumMult').textContent=mults.length?(mults.reduce((a,b)=>a+b)/mults.length).toFixed(2)+'x':'—';
+  document.getElementById('sumBuy').textContent=results.filter(r=>r.recommendation==='BUY').length;
+  const dscrs=results.filter(r=>r.asking_price_raw&&r.cash_flow_raw).map(r=>{const f=calcFi(r.asking_price_raw,r.cash_flow_raw,getTypRate(r.asking_price_raw*.9,currentPrime),10,10);return f?f.dscr:null;}).filter(Boolean);
+  document.getElementById('sumDSCR').textContent=dscrs.length?(dscrs.reduce((a,b)=>a+b)/dscrs.length).toFixed(2)+'x':'—';
+}
+
+function renderDeals(){
+  const el=document.getElementById('dealsEl');document.getElementById('emptyDeals').style.display=results.length?'none':'flex';
+  results.forEach(r=>{
+    if(document.getElementById('dc-'+r.id))return;
+    const card=document.createElement('div');card.id='dc-'+r.id;
+    const gc=r.grade||'';const gcClass=gc.startsWith('A')?'A':gc.startsWith('B')?'B':gc.startsWith('C')?'C':'D';
+    card.className=`dc ${gcClass}`;
+    if(r.error){card.innerHTML=`<div class="dc-head"><div><div class="dc-name">${r.name}</div></div></div><div class="dc-body open" id="dcb-${r.id}"><div style="background:var(--red2);border:1px solid rgba(240,101,101,.3);border-radius:7px;padding:10px;font-size:10px;color:var(--red)">⚠ ${r.error}</div></div>`;}
+    else{card.innerHTML=buildCardHTML(r);setTimeout(()=>initCard(r),50);}
+    el.appendChild(card);
+  });
+}
+
+function buildCardHTML(r){
+  const s=r.scores||{};const ask=r.asking_price_raw,sde=r.cash_flow_raw,rev=r.annual_revenue_raw;
+  const sdeMult=ask&&sde?ask/sde:null,salesMult=ask&&rev?ask/rev:null;
+  const loan=ask?ask*.9:null,defRate=ask?getTypRate(loan,currentPrime):9.75;
+  const fi=calcFi(ask,sde,defRate,10,10);
+  return`<div class="dc-head" onclick="toggleCard('${r.id}')">
+    <div><div class="dc-name">${r.name}</div><div class="dc-sub">${r.industry||''} · ${r.location||''} · ${r.years_in_business||'?'} yrs</div></div>
+    <div class="dc-right">
+      <div class="grade-ring" style="border-color:${gradeColor(r.grade)};color:${gradeColor(r.grade)}">
+        <div class="grade-ltr">${r.grade||'?'}</div><div class="grade-sub2">Grade</div>
+      </div>
+      <div class="rec-pill rec-${r.recommendation}">${r.recommendation||'?'}</div>
+      ${fi?`<div style="font-family:var(--fm);font-size:9px;padding:3px 9px;border-radius:12px;background:${dscrColor(fi.dscr)}22;color:${dscrColor(fi.dscr)};border:1px solid ${dscrColor(fi.dscr)}44">DSCR ${fi.dscr.toFixed(2)}x</div>`:''}
+      <div class="chev" id="chev-${r.id}">▲</div>
+    </div>
+  </div>
+  <div class="dc-body open" id="dcb-${r.id}">
+    <div class="mets">
+      <div class="met"><div class="met-lbl">Ask Price</div><div class="met-val neu">${r.asking_price_fmt||'N/A'}</div></div>
+      <div class="met"><div class="met-lbl">Revenue</div><div class="met-val neu">${r.annual_revenue_fmt||'N/A'}</div></div>
+      <div class="met"><div class="met-lbl">SDE</div><div class="met-val neu">${r.cash_flow_fmt||'N/A'}</div></div>
+      <div class="met"><div class="met-lbl">Sales Mult</div><div class="met-val ${salesMult?salesMult<0.5?'good':salesMult<1.2?'warn':'bad':'neu'}">${fX(salesMult)}</div></div>
+      <div class="met"><div class="met-lbl">SDE Mult</div><div class="met-val ${sdeMult?sdeMult<2.5?'good':sdeMult<4?'warn':'bad':'neu'}">${fX(sdeMult)}</div></div>
+      <div class="met"><div class="met-lbl">Employees</div><div class="met-val neu">${r.employees||'?'}</div></div>
+      <div class="met"><div class="met-lbl">Years in Biz</div><div class="met-val neu">${r.years_in_business||'?'}</div></div>
+      <div class="met"><div class="met-lbl">Reason for Sale</div><div class="met-val neu" style="font-size:9px;white-space:normal;line-height:1.4">${r.reason_for_sale||'Unknown'}</div></div>
+    </div>
+    ${buildFinCompare(r)}
+    ${buildGrowthSection(r)}
+    <div class="scores-row">
+      ${[['Valuation',s.valuation_fairness],['Fin. Health',s.financial_health],['Risk (↑=safe)',s.risk_level],['Growth',s.growth_potential],['Independence',s.owner_dependency],['Mkt Position',s.market_position]].map(([l,v])=>`<div class="sbar"><div class="sbar-hd"><span>${l}</span><span class="sbar-v">${v||'?'}/10</span></div><div class="sbar-track"><div class="sbar-fill" style="width:${(v||0)*10}%;background:${scColor(v||0)}"></div></div></div>`).join('')}
+    </div>
+    <div class="flags">
+      <div class="fb"><div class="fb-title g">✦ Strengths</div><ul class="g">${(r.key_strengths||[]).map(s=>`<li>${s}</li>`).join('')}</ul></div>
+      <div class="fb"><div class="fb-title r">⚑ Red Flags</div><ul class="r">${(r.red_flags||[]).map(f=>`<li>${f}</li>`).join('')}</ul></div>
+    </div>
+    ${r.due_diligence_priorities?.length?`<div class="fb" style="margin-bottom:10px"><div class="fb-title b">🔬 Due Diligence</div><ul class="b">${r.due_diligence_priorities.map(d=>`<li>${d}</li>`).join('')}</ul></div>`:''}
+    <div class="analyst-box"><div class="analyst-lbl">⚡ Analyst Verdict</div><div class="analyst-txt">${r.analyst_summary||''}</div>${r.valuation_commentary?`<div style="margin-top:5px;font-family:var(--fm);font-size:8px;color:var(--gold);opacity:.8">${r.valuation_commentary}</div>`:''}</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+      <span style="font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Pipeline:</span>
+      <select class="pipe-sel" onchange="setStage(${r.id},this.value)"><option value="watch">👀 Watching</option><option value="dd">🔍 Due Diligence</option><option value="buy">✅ Strong Buy</option><option value="pass">❌ Pass</option></select>
+    </div>
+  </div>`;
+}
+
+function buildFinCompare(r){
+  const ask=r.asking_price_raw,sde=r.cash_flow_raw;
+  if(!ask||!sde)return`<div class="fin-compare"><div class="fin-header"><span class="fin-title">⚖ Financing Comparison</span></div><div style="font-family:var(--fm);font-size:10px;color:var(--muted);text-align:center;padding:14px">Enter Ask + SDE to unlock</div></div>`;
+  const id=r.id,loan=ask*.9;
+  const types=[{key:'7a',name:'SBA 7(a)',rate:getTypRate(loan,currentPrime),term:10,down:10,color:'var(--blue)',desc:'Most common · Up to $5M'},{key:'504',name:'SBA 504',rate:6.5,term:20,down:10,color:'var(--purple)',desc:'Fixed rate · Real assets'},{key:'seller',name:'Seller Finance',rate:6.0,term:5,down:20,color:'var(--cyan)',desc:'Negotiable · Faster close'},{key:'conv',name:'Conventional',rate:currentPrime+4.5,term:7,down:25,color:'var(--yellow)',desc:'Bank loan · No SBA fees'}];
+  const calcs=types.map(t=>({...t,fi:calcFi(ask,sde,t.rate,t.term,t.down)}));
+  const best=calcs.filter(c=>c.fi&&c.fi.dscr>=1.25).sort((a,b)=>b.fi.net-a.fi.net)[0];
+  return`<div class="fin-compare">
+    <div class="fin-header"><span class="fin-title">⚖ Side-by-Side Financing</span><span class="prime-live"><span class="rdot live" style="width:5px;height:5px;border-radius:50%;display:inline-block"></span> Prime ${currentPrime.toFixed(2)}%</span></div>
+    <div class="fin-sliders" id="fsl-${id}">
+      <div class="sl-grp"><div class="sl-lbl"><span>Ask Price</span><span class="sl-v" id="fask-v-${id}">${f$(ask)}</span></div><input type="range" id="fask-${id}" min="${Math.round(ask*.7)}" max="${Math.round(ask*1.3)}" step="5000" value="${ask}" oninput="recompare('${id}')"></div>
+      <div class="sl-grp"><div class="sl-lbl"><span>SDE Estimate</span><span class="sl-v" id="fsde-v-${id}">${f$(sde)}</span></div><input type="range" id="fsde-${id}" min="${Math.round(sde*.5)}" max="${Math.round(sde*2)}" step="5000" value="${sde}" oninput="recompare('${id}')"></div>
+      <div class="sl-grp"><div class="sl-lbl"><span>Prime Rate</span><span class="sl-v" id="fprime-v-${id}">${currentPrime.toFixed(2)}%</span></div><input type="range" id="fprime-${id}" min="4" max="9" step="0.25" value="${currentPrime}" oninput="recompare('${id}')"></div>
+    </div>
+    <div class="fin-grid" id="fingrid-${id}">${calcs.map(c=>buildFinCol(c,best?.key)).join('')}</div>
+    <div class="fin-dscr-wrap"><div class="fin-dscr-label"><span>DSCR by Financing Type</span><span style="color:var(--green)">Min 1.25x ▼</span></div>
+    <div style="display:flex;flex-direction:column;gap:5px" id="dscrbars-${id}">${calcs.map(c=>buildDSCRRow(c)).join('')}</div></div>
+  </div>`;
+}
+
+function buildFinCol(c,bestKey){
+  const fi=c.fi,isWinner=c.key===bestKey;
+  return`<div class="fin-col ${isWinner?'winner':''}"><div class="fin-col-head"><div class="fin-type" style="color:${c.color}">${c.name}</div><div class="fin-rate-badge" style="color:${c.color}">${c.rate.toFixed(2)}%</div><div class="fin-desc">${c.desc} · ${c.term}yr · ${c.down}% ↓</div>${isWinner?'<div class="winner-badge">⭐ Best Net Cash</div>':''}</div>
+  ${fi?`<div class="fin-metrics"><div class="fin-row"><span class="fin-row-lbl">Down</span><span class="fin-row-val">${f$(fi.down)}</span></div><div class="fin-row"><span class="fin-row-lbl">Monthly</span><span class="fin-row-val" style="color:${c.color}">${f$(fi.mo)}/mo</span></div><div class="fin-row"><span class="fin-row-lbl">Annual Debt</span><span class="fin-row-val" style="color:var(--yellow)">${f$(fi.annDebt)}</span></div><div class="fin-divider"></div><div class="fin-row"><span class="fin-row-lbl">Net/Year</span><span class="fin-row-val" style="color:${fi.net>0?'var(--green)':'var(--red)'}">${f$(fi.net)}</span></div><div class="fin-row"><span class="fin-row-lbl">DSCR</span><span class="fin-row-val" style="color:${dscrColor(fi.dscr)}">${fi.dscr.toFixed(2)}x ${fi.dscr>=1.25?'✓':'✗'}</span></div><div class="fin-row"><span class="fin-row-lbl">ROI</span><span class="fin-row-val" style="color:${fi.roi>20?'var(--green)':fi.roi>10?'var(--yellow)':'var(--red)'}">${fP(fi.roi)}</span></div><div class="fin-row"><span class="fin-row-lbl">Breakeven</span><span class="fin-row-val" style="color:var(--muted)">${fY(fi.be)}</span></div></div>`:'<div class="fin-metrics" style="color:var(--muted);font-size:10px;text-align:center;padding:10px">No data</div>'}
+  </div>`;
+}
+
+function buildDSCRRow(c){
+  const fi=c.fi;if(!fi)return'';
+  return`<div style="display:flex;align-items:center;gap:8px"><span style="font-family:var(--fm);font-size:8px;color:${c.color};width:80px;flex-shrink:0">${c.name}</span><div style="flex:1;position:relative;height:8px;background:var(--s3);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,(fi.dscr/3)*100)}%;background:${c.color};border-radius:4px;transition:width .5s"></div><div style="position:absolute;top:-1px;left:${(1.25/3)*100}%;width:2px;height:10px;background:var(--green);border-radius:1px"></div></div><span style="font-family:var(--fm);font-size:9px;color:${dscrColor(fi.dscr)};width:36px;text-align:right">${fi.dscr.toFixed(2)}x</span></div>`;
+}
+
+function recompare(id){
+  const ask=parseFloat(document.getElementById(`fask-${id}`).value),sde=parseFloat(document.getElementById(`fsde-${id}`).value),prime=parseFloat(document.getElementById(`fprime-${id}`).value);
+  document.getElementById(`fask-v-${id}`).textContent=f$(ask);document.getElementById(`fsde-v-${id}`).textContent=f$(sde);document.getElementById(`fprime-v-${id}`).textContent=prime.toFixed(2)+'%';
+  const types=[{key:'7a',name:'SBA 7(a)',rate:getTypRate(ask*.9,prime),term:10,down:10,color:'var(--blue)',desc:'Most common · Up to $5M'},{key:'504',name:'SBA 504',rate:6.5,term:20,down:10,color:'var(--purple)',desc:'Fixed rate · Real assets'},{key:'seller',name:'Seller Finance',rate:6.0,term:5,down:20,color:'var(--cyan)',desc:'Negotiable · Faster close'},{key:'conv',name:'Conventional',rate:prime+4.5,term:7,down:25,color:'var(--yellow)',desc:'Bank loan · No SBA fees'}];
+  const calcs=types.map(t=>({...t,fi:calcFi(ask,sde,t.rate,t.term,t.down)}));
+  const best=calcs.filter(c=>c.fi&&c.fi.dscr>=1.25).sort((a,b)=>b.fi.net-a.fi.net)[0];
+  document.getElementById(`fingrid-${id}`).innerHTML=calcs.map(c=>buildFinCol(c,best?.key)).join('');
+  document.getElementById(`dscrbars-${id}`).innerHTML=calcs.map(c=>buildDSCRRow(c)).join('');
+  recomputeGrowth(id,ask,sde,prime);
+}
+
+function buildGrowthSection(r){
+  const ask=r.asking_price_raw,sde=r.cash_flow_raw;
+  if(!ask||!sde)return`<div class="growth-section"><div class="growth-title">📈 Growth & Exit Scenarios</div><div style="font-family:var(--fm);font-size:10px;color:var(--muted);text-align:center;padding:12px">Enter Ask + SDE to unlock</div></div>`;
+  const id=r.id,defFi=calcFi(ask,sde,getTypRate(ask*.9,currentPrime),10,10);
+  return`<div class="growth-section">
+    <div class="growth-title">📈 Growth & Exit Scenario Modeling</div>
+    <div class="scenario-cards" id="scen-cards-${id}">
+      ${SCENARIOS.map(sc=>`<div class="scen-card ${sc.id==='base'?'active':''}" id="sc-${id}-${sc.id}" onclick="selectScenario('${id}','${sc.id}')"><div class="scen-head"><span class="scen-name" style="color:${sc.color}">${sc.name}</span><span class="scen-growth" style="color:${sc.color}">${sc.label}</span></div><div class="scen-desc">${sc.desc}</div></div>`).join('')}
+    </div>
+    <div class="growth-sliders">
+      <div class="sl-grp"><div class="sl-lbl"><span>Growth Rate</span><span class="sl-v" id="sg-growth-v-${id}">5%</span></div><input type="range" id="sg-growth-${id}" min="-20" max="30" step="1" value="5" oninput="updateGrowth('${id}')"></div>
+      <div class="sl-grp"><div class="sl-lbl"><span>Exit Multiple</span><span class="sl-v" id="sg-mult-v-${id}">3.0x</span></div><input type="range" id="sg-mult-${id}" min="1.5" max="6" step="0.25" value="3" oninput="updateGrowth('${id}')"></div>
+      <div class="sl-grp"><div class="sl-lbl"><span>Projection</span><span class="sl-v" id="sg-term-v-${id}">5 yrs</span></div><input type="range" id="sg-term-${id}" min="3" max="15" step="1" value="5" oninput="updateGrowth('${id}')"></div>
+    </div>
+    <div id="growth-table-${id}">${buildGrowthTable(ask,sde,defFi,5,3,5)}</div>
+    <div class="equity-bar-wrap" id="equity-bars-${id}">${buildEquityBars(ask,sde,defFi,5,3,5)}</div>
+  </div>`;
+}
+
+function buildGrowthTable(ask,sde,fi,g,mult,term){
+  const rows=projectGrowth(sde,ask,g,mult,term,fi);
+  return`<div class="growth-table"><table><thead><tr><th>Year</th><th>Proj. SDE</th><th>Debt Svc</th><th>Net Cash</th><th>Cumul. Cash</th><th>Equity Value</th></tr></thead>
+  <tbody>${rows.map(row=>`<tr><td>Year ${row.yr}</td><td style="color:${row.sde>sde?'var(--green)':'var(--red)'}">${f$(row.sde)}</td><td style="color:var(--red)">${fi?f$(row.debt):'—'}</td><td style="color:${row.net>0?'var(--green)':'var(--red)'}">${f$(row.net)}</td><td style="color:var(--blue)">${f$(row.cumCashflow)}</td><td style="color:var(--gold)">${f$(row.equity)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function buildEquityBars(ask,sde,fi,g,mult,term){
+  const scenarios=SCENARIOS.map(sc=>{const rows=projectGrowth(sde,ask,sc.growth,sc.multExit,term,fi);const last=rows[rows.length-1];return{...sc,totalReturn:last.equity+last.cumCashflow};});
+  const maxVal=Math.max(...scenarios.map(s=>s.totalReturn),ask);
+  return`<div class="equity-bar-wrap"><div class="equity-bar-title">Total Return at Exit vs. Down Payment</div>
+  <div class="eq-row"><span class="eq-label" style="color:var(--muted)">Invested</span><div class="eq-bar"><div class="eq-fill" style="width:${(fi?fi.down:ask)/maxVal*100}%;background:var(--muted)"></div></div><span class="eq-val" style="color:var(--muted)">${f$(fi?fi.down:ask)}</span></div>
+  ${scenarios.map(sc=>`<div class="eq-row"><span class="eq-label" style="color:${sc.color}">${sc.name.split(' ')[0]}</span><div class="eq-bar"><div class="eq-fill" style="width:${Math.max(0,sc.totalReturn)/maxVal*100}%;background:${sc.color}"></div></div><span class="eq-val" style="color:${sc.color}">${f$(sc.totalReturn)}</span></div>`).join('')}
+  </div>`;
+}
+
+function selectScenario(id,scId){
+  const sc=SCENARIOS.find(s=>s.id===scId);if(!sc)return;
+  document.querySelectorAll(`#scen-cards-${id} .scen-card`).forEach(el=>el.classList.remove('active'));
+  document.getElementById(`sc-${id}-${scId}`).classList.add('active');
+  const gEl=document.getElementById(`sg-growth-${id}`),mEl=document.getElementById(`sg-mult-${id}`);
+  if(gEl)gEl.value=sc.growth;if(mEl)mEl.value=sc.multExit;
+  updateGrowth(id);
+}
+function updateGrowth(id){
+  const g=parseFloat(document.getElementById(`sg-growth-${id}`)?.value||5),mult=parseFloat(document.getElementById(`sg-mult-${id}`)?.value||3),term=parseInt(document.getElementById(`sg-term-${id}`)?.value||5);
+  document.getElementById(`sg-growth-v-${id}`).textContent=(g>0?'+':'')+g+'%';document.getElementById(`sg-mult-v-${id}`).textContent=mult.toFixed(2)+'x';document.getElementById(`sg-term-v-${id}`).textContent=term+' yrs';
+  const r=results.find(r=>r.id==id);const ask=r?.asking_price_raw,sde=r?.cash_flow_raw;
+  const prime=parseFloat(document.getElementById(`fprime-${id}`)?.value||currentPrime);
+  const fi=calcFi(ask,sde,getTypRate((ask||0)*.9,prime),10,10);
+  const tEl=document.getElementById(`growth-table-${id}`),bEl=document.getElementById(`equity-bars-${id}`);
+  if(tEl)tEl.innerHTML=buildGrowthTable(ask,sde,fi,g,mult,term);if(bEl)bEl.innerHTML=buildEquityBars(ask,sde,fi,g,mult,term);
+}
+function recomputeGrowth(id,ask,sde,prime){
+  const g=parseFloat(document.getElementById(`sg-growth-${id}`)?.value||5),mult=parseFloat(document.getElementById(`sg-mult-${id}`)?.value||3),term=parseInt(document.getElementById(`sg-term-${id}`)?.value||5);
+  const fi=calcFi(ask,sde,getTypRate(ask*.9,prime),10,10);
+  const tEl=document.getElementById(`growth-table-${id}`),bEl=document.getElementById(`equity-bars-${id}`);
+  if(tEl)tEl.innerHTML=buildGrowthTable(ask,sde,fi,g,mult,term);if(bEl)bEl.innerHTML=buildEquityBars(ask,sde,fi,g,mult,term);
+}
+function initCard(r){updateGrowth(r.id);}
+function toggleCard(id){const b=document.getElementById('dcb-'+id),c=document.getElementById('chev-'+id);b.classList.toggle('open');if(c)c.textContent=b.classList.contains('open')?'▲':'▼';}
+function setStage(id,stage){const r=results.find(r=>r.id===id);if(r)r.stage=stage;renderPipeline();}
+
+function renderPipeline(){
+  ['watch','dd','buy','pass'].forEach(s=>{
+    const items=results.filter(r=>r.stage===s);document.getElementById('pc-'+s).textContent=items.length;
+    const el=document.getElementById('pipe-'+s);
+    el.innerHTML=items.length?items.map(r=>{const fi=calcFi(r.asking_price_raw,r.cash_flow_raw,getTypRate((r.asking_price_raw||0)*.9,currentPrime),10,10);return`<div class="pcard" onclick="switchView('deals')"><div class="pcard-name">${r.name}</div><div class="pcard-meta">${r.grade||'?'} · ${r.recommendation||'?'}${fi?` · DSCR ${fi.dscr.toFixed(2)}x`:''}</div></div>`;}).join(''):'<div class="pipe-empty">No deals</div>';
+  });
+}
+
+function renderSheet(){
+  const tbody=document.getElementById('sheetBody');
+  if(!results.length){tbody.innerHTML='<tr><td colspan="17" style="text-align:center;color:var(--muted);font-family:var(--fm);padding:22px;font-size:9px">No deals evaluated</td></tr>';return;}
+  tbody.innerHTML=results.map(r=>{
+    const ask=r.asking_price_raw,sde=r.cash_flow_raw,rev=r.annual_revenue_raw;
+    const sdeMult=ask&&sde?ask/sde:null,fi=calcFi(ask,sde,getTypRate((ask||0)*.9,currentPrime),10,10);
+    const bearRows=ask&&sde?projectGrowth(sde,ask,-5,2.5,5,fi):null,bullRows=ask&&sde?projectGrowth(sde,ask,15,3.5,5,fi):null,eqRows=ask&&sde?projectGrowth(sde,ask,5,3,5,fi):null;
+    const dC=fi?dscrColor(fi.dscr):'var(--muted)';
+    return`<tr><td style="font-family:var(--fh);font-weight:600;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</td><td class="mono" style="color:${gradeColor(r.grade)};font-weight:700">${r.grade||'?'}</td><td><span class="rec-pill rec-${r.recommendation}" style="font-size:8px;padding:2px 6px">${r.recommendation||'?'}</span></td><td class="mono">${f$(ask)}</td><td class="mono">${f$(sde)}</td><td class="mono" style="color:${sdeMult?sdeMult<2.5?'var(--green)':sdeMult<4?'var(--yellow)':'var(--red)':'inherit'}">${fX(sdeMult)}</td><td class="mono">${fi?f$(fi.down):'N/A'}</td><td class="mono" style="color:var(--blue)">${fi?fi.rate.toFixed(2)+'%':'N/A'}</td><td class="mono" style="color:var(--gold)">${fi?f$(fi.mo)+'/mo':'N/A'}</td><td class="mono" style="color:var(--yellow)">${fi?f$(fi.annDebt):'N/A'}</td><td class="mono" style="color:${fi&&fi.net>0?'var(--green)':'var(--red)'}">${fi?f$(fi.net):'N/A'}</td><td class="mono" style="color:${dC}">${fi?fi.dscr.toFixed(2)+'x':'N/A'}</td><td class="mono" style="color:${fi&&fi.roi>20?'var(--green)':fi&&fi.roi>10?'var(--yellow)':'var(--red)'}">${fi?fP(fi.roi):'N/A'}</td><td class="mono">${fi?fY(fi.be):'N/A'}</td><td class="mono" style="color:var(--gold)">${eqRows?f$(eqRows[4]?.equity):'N/A'}</td><td class="mono" style="color:var(--red)">${bearRows?f$(bearRows[4]?.sde):'N/A'}</td><td class="mono" style="color:var(--green)">${bullRows?f$(bullRows[4]?.sde):'N/A'}</td></tr>`;
+  }).join('');
+}
+
+function exportCSV(){
+  if(!results.length){alert('No deals yet!');return;}
+  const hdr=['Deal','Grade','Rec','Ask','SDE','SDE Mult','Down','Rate','Monthly','Annual Debt','Net','DSCR','ROI','Breakeven','5yr Equity','Bear SDE yr5','Bull SDE yr5','Industry','Location','Years','Employees','Reason','Strengths','Red Flags','Analyst Summary'];
+  const rows=results.map(r=>{
+    const ask=r.asking_price_raw,sde=r.cash_flow_raw,fi=calcFi(ask,sde,getTypRate((ask||0)*.9,currentPrime),10,10);
+    const bearRows=ask&&sde?projectGrowth(sde,ask,-5,2.5,5,fi):null,bullRows=ask&&sde?projectGrowth(sde,ask,15,3.5,5,fi):null,eqRows=ask&&sde?projectGrowth(sde,ask,5,3,5,fi):null;
+    const esc=v=>`"${String(v||'').replace(/"/g,'""')}"`;
+    return[esc(r.name),esc(r.grade),esc(r.recommendation),ask||'',sde||'',ask&&sde?(ask/sde).toFixed(2):'',fi?Math.round(fi.down):'',fi?fi.rate.toFixed(2):'',fi?Math.round(fi.mo):'',fi?Math.round(fi.annDebt):'',fi?Math.round(fi.net):'',fi?fi.dscr.toFixed(2):'',fi?fi.roi?.toFixed(1):'',fi?fi.be?.toFixed(1):'',eqRows?Math.round(eqRows[4]?.equity||0):'',bearRows?Math.round(bearRows[4]?.sde||0):'',bullRows?Math.round(bullRows[4]?.sde||0):'',esc(r.industry),esc(r.location),esc(r.years_in_business),esc(r.employees),esc(r.reason_for_sale),esc((r.key_strengths||[]).join(' | ')),esc((r.red_flags||[]).join(' | ')),esc(r.analyst_summary)].join(',');
+  });
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[hdr.join(','),...rows].join('\n')],{type:'text/csv'}));a.download='dealscope.csv';a.click();
+}
+
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  const idx={deals:0,pipeline:1,sheet:2}[v];if(idx!==undefined)document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if(v==='sheet')renderSheet();if(v==='pipeline')renderPipeline();
+}
+</script>
+</body>
+</html>
